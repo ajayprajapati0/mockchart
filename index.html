@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SSC CGL Mock Test Analysis Tracker – Track, analyze and improve your SSC preparation." />
+  <meta name="theme-color" content="#1E88E5" />
+  <title>SSC Mock Analyzer</title>
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="light-mode">
+
+  <!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <div class="nav-logo">
+          <span class="logo-icon">📊</span>
+          <div>
+            <span class="logo-text">SSC Mock Analyzer</span>
+            <span class="logo-sub">CGL 2026 Pre Tracker</span>
+          </div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-icon" id="searchToggle" title="Search mocks">🔍</button>
+        <button class="btn-icon" id="darkToggle" title="Toggle dark mode">🌙</button>
+        <button class="btn-primary nav-add-btn" id="navAddMock">+ Add Mock</button>
+      </div>
+    </div>
+    <!-- Search bar -->
+    <div class="search-bar" id="searchBar">
+      <input type="text" id="searchInput" placeholder="Search mock by name or date…" />
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════ MAIN ═══════════════════════ -->
+  <main class="main-content">
+
+    <!-- ── DASHBOARD CARDS ── -->
+    <section class="section" id="dashboardSection">
+      <div class="section-header">
+        <h2 class="section-title">📈 Dashboard</h2>
+        <div class="streak-badge" id="streakBadge">🔥 <span id="streakCount">0</span>-day streak</div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="dash-card" id="cardTotalMocks">
+          <div class="dash-card-icon">📝</div>
+          <div class="dash-card-body">
+            <div class="dash-card-value" id="dTotalMocks">0</div>
+            <div class="dash-card-label">Total Mocks</div>
+          </div>
+        </div>
+        <div class="dash-card accent" id="cardAvgScore">
+          <div class="dash-card-icon">⭐</div>
+          <div class="dash-card-body">
+            <div class="dash-card-value" id="dAvgScore">—</div>
+            <div class="dash-card-label">Avg Score</div>
+          </div>
+        </div>
+        <div class="dash-card success" id="cardBestScore">
+          <div class="dash-card-icon">🏆</div>
+          <div class="dash-card-body">
+            <div class="dash-card-value" id="dBestScore">—</div>
+            <div class="dash-card-label">Best Score</div>
+          </div>
+        </div>
+        <div class="dash-card warn" id="cardImprovement">
+          <div class="dash-card-icon">📉</div>
+          <div class="dash-card-body">
+            <div class="dash-card-value" id="dImprovement">—</div>
+            <div class="dash-card-label">Improvement</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Goal progress -->
+      <div class="goal-card">
+        <div class="goal-header">
+          <span>🎯 Target Score</span>
+          <div class="goal-input-row">
+            <input type="number" id="targetScore" placeholder="e.g. 180" min="0" max="200" />
+            <button class="btn-small" id="setGoalBtn">Set Goal</button>
+          </div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="goalProgress" style="width:0%"></div>
+          </div>
+          <span class="progress-label" id="goalLabel">0 / — pts</span>
+        </div>
+      </div>
+
+      <!-- Warnings -->
+      <div id="warningsContainer"></div>
+    </section>
+
+    <!-- ── MOCK TABLE ── -->
+    <section class="section" id="tableSection">
+      <div class="section-header">
+        <h2 class="section-title">📋 Mock Analysis Sheet</h2>
+        <div class="table-actions">
+          <button class="btn-outline" id="exportCSV">⬇ CSV</button>
+          <button class="btn-outline" id="exportPDF">⬇ PDF</button>
+          <button class="btn-outline" id="printSheet">🖨 Print</button>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper" id="tableWrapper">
+        <table class="mock-table" id="mockTable">
+          <thead id="mockTableHead"></thead>
+          <tbody id="mockTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── CHARTS ── -->
+    <section class="section" id="chartsSection">
+      <div class="section-header">
+        <h2 class="section-title">📊 Performance Charts</h2>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Total Marks Trend</h3>
+          <canvas id="trendChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Subject-wise (Last Mock)</h3>
+          <canvas id="subjectChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Accuracy %</h3>
+          <canvas id="accuracyChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Weak Subject Radar</h3>
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── INSIGHTS ── -->
+    <section class="section" id="insightsSection">
+      <div class="section-header">
+        <h2 class="section-title">🔎 Insights</h2>
+      </div>
+      <div class="insights-grid" id="insightsGrid">
+        <div class="insight-card">
+          <div class="insight-label">Best Mock</div>
+          <div class="insight-value" id="iBestMock">—</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-label">Highest Subject</div>
+          <div class="insight-value" id="iHighSubject">—</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-label">Weakest Subject</div>
+          <div class="insight-value" id="iWeakSubject">—</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-label">Attempt Accuracy</div>
+          <div class="insight-value" id="iAccuracy">—</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-label">Mock Completion</div>
+          <div class="insight-value" id="iCompletion">—</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-label">Est. Percentile</div>
+          <div class="insight-value" id="iPercentile">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TIMERS ── -->
+    <section class="section" id="timerSection">
+      <div class="section-header">
+        <h2 class="section-title">⏱ Study Timers</h2>
+      </div>
+      <div class="timers-grid">
+        <!-- Study Timer -->
+        <div class="timer-card">
+          <h3>📖 Daily Study Timer</h3>
+          <div class="timer-display" id="studyTimerDisplay">00:00:00</div>
+          <div class="timer-btns">
+            <button class="btn-timer start" id="studyStart">▶ Start</button>
+            <button class="btn-timer pause" id="studyPause">⏸ Pause</button>
+            <button class="btn-timer reset" id="studyReset">↺ Reset</button>
+          </div>
+          <div class="timer-total">Today: <strong id="totalStudyTime">0h 0m</strong></div>
+        </div>
+        <!-- Pomodoro -->
+        <div class="timer-card">
+          <h3>🍅 Pomodoro Timer</h3>
+          <div class="timer-display" id="pomodoroDisplay">25:00</div>
+          <div class="pomodoro-mode" id="pomodoroMode">Focus Session</div>
+          <div class="timer-btns">
+            <button class="btn-timer start" id="pomStart">▶ Start</button>
+            <button class="btn-timer pause" id="pomPause">⏸ Pause</button>
+            <button class="btn-timer reset" id="pomReset">↺ Reset</button>
+          </div>
+          <div class="pomodoro-count">Sessions: <strong id="pomCount">0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── NOTES ── -->
+    <section class="section" id="notesSection">
+      <div class="section-header">
+        <h2 class="section-title">📝 Mock Notes</h2>
+      </div>
+      <div id="notesContainer" class="notes-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>📊 SSC Mock Analyzer</span>
+      <span>Built for SSC Aspirants 🇮🇳</span>
+      <span>CGL 2026</span>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════ FAB ═══════════════════════ -->
+  <button class="fab" id="fabAddMock" title="Add new mock">+</button>
+
+  <!-- ═══════════════════════ MODAL ═══════════════════════ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="addMockModal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Mock</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Mock Name</label>
+          <input type="text" id="mockName" placeholder="e.g. Mock 1 / AffairsCloud #3" />
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="mockDate" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="modalCancel">Cancel</button>
+        <button class="btn-primary" id="modalConfirm">Add Mock</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
